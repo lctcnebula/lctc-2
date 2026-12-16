@@ -40,7 +40,7 @@ export const teacherGrantTypes: GrantType[] = [
 
 // Each type has its own preset amounts on the donate page; picking a type swaps the presets and
 // selects its default. `name` is what gets saved on the donation record (Admin → Donations → Fund).
-// Apart from "General" and "In honor or memory", the types are the Foundation's four pillars.
+// Apart from "General", "Teacher Grants" and "In honor or memory", the types are the Foundation's four pillars.
 export type DonationType = { slug: string; name: string; icon: string; text: string; presets: number[]; default: number };
 
 export const donationTypes: DonationType[] = [
@@ -49,6 +49,7 @@ export const donationTypes: DonationType[] = [
   { slug: "credentials", name: "Credentials & Certifications", icon: "📜", text: "Safety credentials, state board exams, fingerprinting and licensing fees.", presets: [50, 100, 200, 300, 500, 1000], default: 200 },
   { slug: "experiences", name: "Professional Learning Experiences", icon: "🤝", text: "Work-based learning stipends, industry clothing, career field trips and SkillsUSA competitions.", presets: [100, 300, 500, 1100, 1500, 3000], default: 500 },
   { slug: "innovation", name: "Programmatic Innovation", icon: "🛠️", text: "Student toolkits, lab equipment, curriculum and new pathways that keep programs current.", presets: [500, 1000, 2500, 5000, 10000, 25000], default: 1000 },
+  { slug: "teachers", name: "Teacher Grants", icon: "🍎", text: "Classroom grants Tech Campus teachers apply for: equipment, materials, training and student experiences.", presets: [100, 250, 500, 1000, 2500, 5000], default: 250 },
   { slug: "tribute", name: "In honor or memory", icon: "🕊️", text: "Give in someone's name. You'll add who it's for and the occasion at checkout.", presets: [25, 50, 100, 250, 500, 1000], default: 100 },
 ];
 
@@ -94,6 +95,7 @@ export const givingTiers: GivingTier[] = [
   { name: "The Workforce Bridge", amount: 500, item: "Workforce Bridge stipend", type: "experiences", icon: "💼", image: "/assets/img/catering.jpg", impact: "A stipend for a student who completes an off-campus internship." },
   { name: "The Launch a Student Bundle", amount: 1100, item: "Full student support bundle", type: "general", icon: "🎒", image: "/assets/img/laptops.jpg", impact: "Sponsors one student's entire year at Tech Campus: student fees, work-based learning, toolkit and certifications." },
   { name: "The 'Next Step' Field Trip", amount: 1500, item: "Career exploration field trip", type: "experiences", icon: "🚌", image: "/assets/img/culinary.jpg", impact: "Takes 42 students to a career site or post-secondary training option, covering travel and food for students and staff." },
+  { name: "The Classroom Grant", amount: 250, item: "Teacher classroom grant", type: "teachers", icon: "🍎", image: "/assets/img/mentoring.jpg", impact: "Funds a grant a Tech Campus teacher applied for: lab supplies, a new unit, a certification for the teacher or a hands-on experience for the class." },
   { name: "The Innovation Catalyst", amount: 10000, item: "Major innovation investment", type: "innovation", min: true, icon: "🚀", image: "/assets/img/sparks.jpg", impact: "Capital equipment, expanded high-demand programs and new pathways. Major gifts move opportunities from ideas to reality." },
 ];
 

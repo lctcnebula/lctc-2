@@ -10,6 +10,7 @@ import { randomBytes } from "node:crypto";
 import { query, sql } from "./db";
 import { hashPassword } from "./auth";
 import { can, sectionOf, type Viewer } from "../roles";
+import { siteLanguages } from "../languages";
 import { seed, type CollectionKey, type DB, type Settings } from "../seed";
 
 type Doc = Record<string, unknown> & { id: string };
@@ -48,7 +49,7 @@ export async function readCollection<K extends CollectionKey>(k: K, v: Viewer | 
   let list = await rows(k, staff);
   if (!staff) {
     if (k === "events" || k === "posts") list = list.filter(x => x.published);
-    if (k === "alumni") list = list.filter(x => x.published).map(({ email: _, ...x }) => x as Doc);
+    if (k === "alumni") list = list.filter(x => x.published && x.share !== false).map(({ email: _, ...x }) => x as Doc);
     // Seat counts for every event, plus the member's own RSVPs in full.
     if (k === "rsvps") list = list.map(r => v && sameEmail(r.email, v.email) ? r : { id: r.id, eventId: r.eventId, guests: r.guests, name: "", email: "", note: "", createdAt: "" });
     if (k === "donations") list = v ? list.filter(d => sameEmail(d.email, v.email)) : [];
@@ -64,6 +65,7 @@ export async function readSettings(): Promise<Settings> {
 export async function saveSettings(patch: Partial<Settings>, v: Viewer | null) {
   if (!can(v?.role, "settings")) throw new HttpError(403, "You don't have access to settings.");
   const next = { ...(await readSettings()), ...patch };
+  next.languages = siteLanguages(next.languages).map(l => l.code);
   await sql`INSERT INTO settings (id, data) VALUES (1, ${JSON.stringify(next)}::jsonb) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data`;
   return next;
 }

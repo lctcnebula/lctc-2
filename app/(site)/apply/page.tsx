@@ -4,6 +4,7 @@ import { SeasonAmbient } from "@/components/Seasons";
 import ApplyForm from "@/components/ApplyForm";
 import OutsideScholarships from "@/components/OutsideScholarships";
 import { EmailLink } from "@/components/Live";
+import { teacherGrantTypes } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Apply for a grant",
@@ -33,6 +34,14 @@ export default function ApplyPage() {
                 <li>Any student enrolled in a Tech Campus program: juniors, seniors and adult learners</li>
                 <li>Tech Campus teachers and instructors, for their program and students</li>
               </ul>
+            </div>
+            <div className="aside-box" id="teacher-grants">
+              <h3>Teacher grants</h3>
+              <p className="hint">Tech Campus teachers can apply for:</p>
+              <ul>
+                {teacherGrantTypes.map(t => <li key={t.id}><b>{t.name}</b>: {t.text}</li>)}
+              </ul>
+              <p className="hint" style={{ marginTop: 10 }}>{/* A full load, so the form picks up the teacher choice. */}<a href="/apply?as=teacher#main">Start a teacher application</a> · <Link href="/donate?type=teachers">Fund a teacher grant</Link></p>
             </div>
             <div className="aside-box">
               <h3>How it works</h3>

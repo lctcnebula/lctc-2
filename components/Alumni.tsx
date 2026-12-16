@@ -10,7 +10,7 @@ import { shrink } from "@/lib/image";
 const initials = (name: string) => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
 
 export default function AlumniList() {
-  const alumni = useData("alumni").filter(a => a.published);
+  const alumni = useData("alumni").filter(a => a.published && a.share !== false);
   if (!alumni.length) return <p className="empty">Alumni stories are coming soon. Be the first to share yours below.</p>;
   return (
     <div className="alumni-grid">
@@ -63,7 +63,7 @@ export function AlumniForm() {
     try {
       await insert("alumni", {
         name: f.name.trim(), email: f.email.trim(), program: f.program.trim(), year: f.year.trim(), now: f.now.trim(),
-        story: f.share ? f.story.trim() : "", photo: f.share ? f.photo : "", published: false, createdAt: now(),
+        story: f.story.trim(), photo: f.photo, share: f.share, published: false, createdAt: now(),
       });
       setDone(true);
     } catch (x) { setErr((x as Error).message); }
@@ -75,7 +75,7 @@ export function AlumniForm() {
       <svg className="check" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" /><path d="m28 43 10 10 18-20" /></svg>
       <p className="pill-ok">Welcome back</p>
       <h2 className="form-title">Thanks, {f.name.trim().split(/\s+/)[0]}!</h2>
-      <p className="form-sub">You&apos;re on the alumni list. If you shared a story, it will appear here after a quick review.</p>
+      <p className="form-sub">{f.share ? "You're on the alumni list. Your profile will appear on this page after a quick review." : "You're on the alumni list. You chose to keep your profile private, so it won't be shown on this page."}</p>
     </div>
   );
 
@@ -110,7 +110,10 @@ export function AlumniForm() {
         </div>
       </div>
       <div className="field"><label htmlFor="al-story">Your story <span className="opt">(optional)</span></label><textarea id="al-story" rows={4} value={f.story} onChange={set("story")} /></div>
-      <label className="check-row"><input type="checkbox" checked={f.share} onChange={set("share")} /> It&apos;s OK to share my story and photo on this site</label>
+      <label className="check-row" htmlFor="al-share">
+        <input id="al-share" type="checkbox" checked={f.share} onChange={set("share")} />
+        <span>Show me on the Alumni page <span className="hint">My name, program, class year, what I do now, story and photo can appear on this site after review. Untick to join the network privately. My email is never shown.</span></span>
+      </label>
       <button className="btn blue" type="submit" disabled={busy}>{busy ? "Sending…" : "Join"}</button>
     </form>
   );

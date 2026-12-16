@@ -1,5 +1,5 @@
-import LanguageTranslator from "@/components/LanguageTranslator";
 import Header from "@/components/Header";
+import LanguageTranslator from "@/components/LanguageTranslator";
 import Footer from "@/components/Footer";
 import { GivingSidebar } from "@/components/CartButton";
 import { SeasonSwitcher } from "@/components/Seasons";

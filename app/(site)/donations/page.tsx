@@ -12,7 +12,7 @@ export default function DonationsPage() {
   return (
     <>
       <PageHero image="/assets/img/graduates.jpg" crumbs={[{ href: "/donate", label: "Donate" }, { label: "Types of donations" }]} title="Choose how you give">
-        Every type of gift supports one of the Foundation&apos;s four pillars. Pick one and an amount; you can change both before you pay.
+        Every gift supports Tech Campus students or their teachers. Pick a type and an amount; you can change both before you pay.
       </PageHero>
 
       <section className="block tint">

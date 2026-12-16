@@ -1,36 +1,16 @@
 "use client";
 
-// Site translation with our own picker. Google's translation engine runs hidden underneath: its toolbar, banner,
-// hover tooltips and highlight are suppressed in globals.css, so visitors only ever see this control.
+// Site translation with our own control, floating at the bottom left of every page. Google's translation engine runs hidden underneath (its
+// toolbar, banner, tooltips and highlights are suppressed in globals.css), so visitors only ever see this control.
+// Staff choose the languages in Admin → Settings. With English plus one other language the control is a
+// one-tap EN | ES switch; with more it opens a short menu.
 
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
-
-type Lang = { code: string; name: string; native: string };
-
-// Languages most spoken at home in Lake County, Illinois, then other common ones.
-const LANGS: Lang[] = [
-  { code: "en", name: "English", native: "English" },
-  { code: "es", name: "Spanish", native: "Español" },
-  { code: "pl", name: "Polish", native: "Polski" },
-  { code: "tl", name: "Tagalog", native: "Tagalog" },
-  { code: "zh-CN", name: "Chinese", native: "中文" },
-  { code: "ko", name: "Korean", native: "한국어" },
-  { code: "gu", name: "Gujarati", native: "ગુજરાતી" },
-  { code: "hi", name: "Hindi", native: "हिन्दी" },
-  { code: "ur", name: "Urdu", native: "اردو" },
-  { code: "ar", name: "Arabic", native: "العربية" },
-  { code: "ru", name: "Russian", native: "Русский" },
-  { code: "uk", name: "Ukrainian", native: "Українська" },
-  { code: "vi", name: "Vietnamese", native: "Tiếng Việt" },
-  { code: "fr", name: "French", native: "Français" },
-  { code: "de", name: "German", native: "Deutsch" },
-  { code: "it", name: "Italian", native: "Italiano" },
-  { code: "pt", name: "Portuguese", native: "Português" },
-  { code: "ja", name: "Japanese", native: "日本語" },
-];
+import { useData } from "@/lib/store";
+import { siteLanguages } from "@/lib/languages";
 
 type TranslateWindow = Window & {
   lctcTranslateReady?: () => void;
@@ -57,8 +37,7 @@ function patchDomForTranslation() {
 
 function readCookieLang() {
   const m = document.cookie.match(/(?:^|;\s*)googtrans=\/[^/]*\/([^;]+)/);
-  const code = m ? decodeURIComponent(m[1]) : "en";
-  return LANGS.some(l => l.code === code) ? code : "en";
+  return m ? decodeURIComponent(m[1]) : "en";
 }
 
 function writeCookie(code: string) {
@@ -68,24 +47,30 @@ function writeCookie(code: string) {
     const dom = d ? `;domain=${d}` : "";
     document.cookie = code === "en"
       ? `googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/${dom}`
-      : `googtrans=/en/${code};path=/${dom}`;
+      : `googtrans=/en/${code};path=/${dom};max-age=31536000`;
   }
 }
 
 export default function LanguageTranslator() {
+  const settings = useData("settings");
+  const langs = siteLanguages(settings.languages);
+  const codes = langs.map(l => l.code);
   const pathname = usePathname();
-  const menu = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [lang, setLang] = useState("en");
   const [engine, setEngine] = useState<"idle" | "ready" | "error">("idle");
   const [busy, setBusy] = useState(false);
+  // Set on hover or focus, so the engine is loading before the visitor clicks.
+  const [warm, setWarm] = useState(false);
 
-  // Restore the visitor's language and start the hidden engine only if a translation is already active.
+  useEffect(() => { patchDomForTranslation(); setLang(readCookieLang()); }, []);
+
+  // A language staff have since switched off goes back to English.
   useEffect(() => {
-    patchDomForTranslation();
-    setLang(readCookieLang());
-  }, []);
+    if (lang !== "en" && !codes.includes(lang)) { writeCookie("en"); location.reload(); }
+  }, [lang, codes.join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const combo = () => document.querySelector<HTMLSelectElement>("#lctc-translate-engine select.goog-te-combo");
 
@@ -102,18 +87,18 @@ export default function LanguageTranslator() {
     window.setTimeout(() => setBusy(false), 600);
   }, []);
 
-  // Engine bootstrap callback.
+  // Engine bootstrap callback, limited to the languages on offer.
   useEffect(() => {
     const w = window as TranslateWindow;
     w.lctcTranslateReady = () => {
       const T = w.google?.translate?.TranslateElement;
       const host = document.getElementById("lctc-translate-engine");
       if (!T || !host || host.hasChildNodes()) return;
-      try { new T({ pageLanguage: "en", autoDisplay: false }, "lctc-translate-engine"); setEngine("ready"); }
+      try { new T({ pageLanguage: "en", includedLanguages: codes.join(","), autoDisplay: false }, "lctc-translate-engine"); setEngine("ready"); }
       catch { setEngine("error"); }
     };
     return () => { delete w.lctcTranslateReady; };
-  }, []);
+  }, [codes.join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // New content after client-side navigation gets translated too.
   const firstPath = useRef(true);
@@ -124,20 +109,21 @@ export default function LanguageTranslator() {
     return () => window.clearTimeout(t);
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Close on outside click and Escape.
+  // Close the menu on outside click and Escape.
   useEffect(() => {
     if (!open) return;
-    const outside = (e: PointerEvent) => { if (e.target instanceof Node && !menu.current?.contains(e.target)) setOpen(false); };
+    const outside = (e: PointerEvent) => { if (e.target instanceof Node && !box.current?.contains(e.target)) setOpen(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); trigger.current?.focus(); } };
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", esc);
-    window.setTimeout(() => menu.current?.querySelector<HTMLButtonElement>("[aria-checked='true']")?.focus(), 0);
+    window.setTimeout(() => box.current?.querySelector<HTMLButtonElement>(".lang-menu [aria-checked='true']")?.focus(), 0);
     return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", esc); };
   }, [open]);
 
+  useEffect(() => setOpen(false), [pathname]);
+
   function choose(code: string) {
     setOpen(false);
-    trigger.current?.focus();
     if (code === lang) return;
     writeCookie(code);
     setLang(code);
@@ -147,21 +133,47 @@ export default function LanguageTranslator() {
     apply(code);
   }
 
-  const current = LANGS.find(l => l.code === lang) ?? LANGS[0];
-  const needsEngine = lang !== "en" || open || busy;
+  if (langs.length < 2) return null;
+  const current = langs.find(l => l.code === lang) ?? langs[0];
+  const needsEngine = lang !== "en" || open || busy || warm;
+  const engineEl = <>
+    <div id="lctc-translate-engine" className="translation-engine" aria-hidden="true" />
+    {needsEngine && <Script
+      id="lctc-translate-engine-script"
+      src="https://translate.google.com/translate_a/element.js?cb=lctcTranslateReady"
+      strategy="afterInteractive"
+      onReady={() => (window as TranslateWindow).lctcTranslateReady?.()}
+      onError={() => { setEngine("error"); setBusy(false); }}
+    />}
+  </>;
+
+  // Two languages: a segmented switch.
+  if (langs.length === 2) return (
+    <div className={"lang-switch floating notranslate" + (busy ? " busy" : "")} translate="no" ref={box} role="radiogroup" aria-label="Website language"
+      onPointerEnter={() => setWarm(true)} onFocus={() => setWarm(true)}>
+      {langs.map(l => (
+        <button key={l.code} type="button" role="radio" aria-checked={l.code === current.code} lang={l.code}
+          title={l.native} aria-label={l.native} onClick={() => choose(l.code)}>{l.short}</button>
+      ))}
+      {busy && <span className="translation-spinner" aria-hidden="true" />}
+      {engine === "error" && <span className="sr-only" role="status">Translation isn&apos;t available right now.</span>}
+      {engineEl}
+    </div>
+  );
 
   return (
-    <div className="translation-widget notranslate" translate="no" ref={menu}>
-      <button ref={trigger} type="button" className="translation-trigger" aria-haspopup="true" aria-expanded={open}
-        aria-label={`Language: ${current.name}. Change language`} onClick={() => setOpen(o => !o)}>
+    <div className="lang-switch floating menu notranslate" translate="no" ref={box} onPointerEnter={() => setWarm(true)} onFocus={() => setWarm(true)}>
+      <button ref={trigger} type="button" className="lang-trigger" aria-haspopup="true" aria-expanded={open}
+        aria-label={`Website language: ${current.name}. Change language`} onClick={() => setOpen(o => !o)}>
         {busy ? <span className="translation-spinner" aria-hidden="true" /> : <Icon name="languages" />}
-        <span>{lang === "en" ? "Translate" : current.native}</span>
+        <span>{current.short}</span>
+        <Icon name="chevron-down" />
       </button>
       {open && (
-        <div className="translation-panel" role="group" aria-label="Choose a language">
-          <p className="translation-title">Choose your language</p>
-          <ul className="translation-list" role="radiogroup">
-            {LANGS.map(l => (
+        <div className="lang-menu" role="group" aria-label="Choose a language">
+          <p className="translation-title">Website language</p>
+          <ul role="radiogroup">
+            {langs.map(l => (
               <li key={l.code}>
                 <button type="button" role="radio" aria-checked={l.code === lang} lang={l.code} onClick={() => choose(l.code)}>
                   <span className="tl-native">{l.native}</span>
@@ -174,15 +186,7 @@ export default function LanguageTranslator() {
           {engine === "error" && <p className="translation-status" role="status">Translation isn&apos;t available right now. Please try again later.</p>}
         </div>
       )}
-      {/* The engine's own controls live here, hidden from view. */}
-      <div id="lctc-translate-engine" className="translation-engine" aria-hidden="true" />
-      {needsEngine && <Script
-        id="lctc-translate-engine-script"
-        src="https://translate.google.com/translate_a/element.js?cb=lctcTranslateReady"
-        strategy="afterInteractive"
-        onReady={() => (window as TranslateWindow).lctcTranslateReady?.()}
-        onError={() => { setEngine("error"); setBusy(false); }}
-      />}
+      {engineEl}
     </div>
   );
 }

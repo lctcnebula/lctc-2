@@ -54,6 +54,8 @@ export type BoardMember = {
 export type Alum = {
   id: string; name: string; email: string; program: string; year: string; now: string; story: string;
   photo: string; published: boolean; createdAt: string; sample?: boolean;
+  /** The alum agreed to appear on the site. Missing on older records, which count as agreed. */
+  share?: boolean;
 };
 
 export type YearReport = {
@@ -68,7 +70,7 @@ export type Role = "superadmin" | "admin" | "accountant" | "user";
 export type User = { id: string; name: string; email: string; role: Role; pass?: string; createdAt: string };
 
 
-export type Settings = { email: string; phone: string; address: string; schools: string[] };
+export type Settings = { email: string; phone: string; address: string; schools: string[]; /** Translator languages (codes from lib/languages.ts). */ languages: string[] };
 
 export const categories: { id: Category; label: string }[] = [
   { id: "health", label: "Health" },
@@ -86,6 +88,7 @@ export const seed = {
     phone: "847-543-6040",
     address: "19525 W Washington St, Grayslake, IL 60030",
     schools: [], // Added by the Foundation in Admin → Settings
+    languages: ["en", "es"], // Chosen in Admin → Settings
   } as Settings,
 
   // 18 programs. Names follow the Foundation's program list; descriptions are placeholders until edited in Admin → Programs.

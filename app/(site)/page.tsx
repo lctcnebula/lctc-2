@@ -6,7 +6,8 @@ import UpcomingEvents from "@/components/UpcomingEvents";
 import GiveCta from "@/components/GiveCta";
 import { DonateButton } from "@/components/Actions";
 import { OutsideScholarshipsLink, ProgramCount, ProgramPaths, SchoolTicker } from "@/components/Live";
-import { grantTypes, site } from "@/lib/content";
+import { site } from "@/lib/content";
+import AidTabs from "@/components/AidTabs";
 
 export default function Home() {
   return (
@@ -70,19 +71,11 @@ export default function Home() {
             <p className="sub">Tech Campus students can apply for scholarships, grants for tools and fees, and emergency help. Teachers can apply for equipment, materials and experiences for their students. One short application, about 10 minutes, and your progress saves as you go.</p>
             <div className="hero-actions">
               <Link className="btn spark" href="/apply?as=student">Apply as a student</Link>
-              <Link className="btn ghost" href="/apply?as=teacher">Apply as a teacher</Link>
+              <Link className="btn ghost" href="/apply?as=teacher">Apply for a teacher grant</Link>
               <OutsideScholarshipsLink />
             </div>
           </div>
-          <div className="aid-list reveal">
-            {grantTypes.map(g => (
-              <div className="aid-item" key={g.id}>
-                <i aria-hidden="true"><Icon name={g.icon} /></i>
-                <b>{g.name}</b>
-                <span>{g.text}</span>
-              </div>
-            ))}
-          </div>
+          <AidTabs />
         </div>
       </section>
 
