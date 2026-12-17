@@ -783,12 +783,30 @@ footer.site { background: var(--blue-night); color: rgba(255,255,255,.72); paddi
 }
 .bar.compact nav.main.open { display: block; animation: menu-in .2s var(--ease); }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
-.bar.compact nav.main ul { flex-direction: column; gap: 2px; padding: 10px; }
-.bar.compact nav.main li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; border-radius: 12px; white-space: normal; letter-spacing: .08em; }
-.bar.compact nav.main li a::after { content: ""; width: 7px; height: 7px; flex: none; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); opacity: .35; }
-.bar.compact nav.main li:last-child { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
-.bar.compact nav.main a.apply-link { background: var(--spark-wash); }
-@media (max-width: 600px) { .bar.compact nav.main { right: 12px; left: 12px; width: auto; max-height: calc(100dvh - 90px); } }
+/* Folded menu items: icon tiles in two columns, then Apply for aid and Donate as full-width actions. */
+.nav-ic, .menu-actions { display: none; }
+.bar.compact nav.main ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 12px 8px; }
+.bar.compact nav.main li a {
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--mist);
+  font-size: .95rem; font-weight: 650; letter-spacing: 0; text-transform: none; line-height: 1.2; white-space: normal;
+}
+.bar.compact nav.main li a.on { background: var(--blue-wash); border-color: rgba(1,89,152,.35); color: var(--blue); }
+.bar.compact .nav-ic { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 11px; background: #fff; color: var(--blue); font-size: 19px; box-shadow: 0 1px 2px rgba(10,37,64,.08); }
+.bar.compact nav.main li a.on .nav-ic { background: var(--blue); color: #fff; }
+.bar.compact nav.main li:last-child { grid-column: 1 / -1; }
+/* An odd item before Apply for aid takes the whole row, so the grid has no hole. */
+.bar.compact nav.main li:nth-last-child(2):nth-child(odd) { grid-column: 1 / -1; }
+.bar.compact nav.main a.apply-link { background: var(--spark-wash); border-color: rgba(255,138,61,.35); color: var(--spark-ink); }
+.bar.compact nav.main a.apply-link .nav-ic { color: var(--spark-ink); }
+.bar.compact nav.main a.apply-link::after { content: ""; width: 8px; height: 8px; margin-left: auto; border-right: 2px solid currentColor; border-top: 2px solid currentColor; transform: rotate(45deg); }
+.bar.compact .menu-actions { display: block; padding: 0 12px 12px; }
+.bar.compact .menu-actions .btn { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; }
+/* Dims the page behind the open menu; a tap on it closes the menu. */
+.menu-scrim { position: fixed; inset: 0; z-index: 49; background: rgba(10,37,64,.4); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.menu-scrim.on { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .menu-scrim { transition: none; } }
+@media (max-width: 600px) { .bar.compact nav.main { top: 100%; right: 0; left: 0; width: auto; max-height: calc(100dvh - 72px); border-radius: 0 0 24px 24px; border-width: 0 0 1px; } }
 @media (prefers-reduced-motion: reduce) { .bar.compact nav.main.open { animation: none; } }
 .bar.compact .pill-btn { flex: none; }
 .bar.compact .pill-btn { margin-left: auto; }

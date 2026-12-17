@@ -17,6 +17,12 @@ const links = [
   { href: "/apply", label: "Apply for aid", className: "apply-link" },
 ];
 
+// Shown beside each link in the folded (phone and tablet) menu only.
+const icons: Record<string, string> = {
+  "/raffle": "car", "/about": "building", "/programs": "wrench", "/events": "calendar",
+  "/alumni": "graduation", "/get-involved": "users", "/contact": "mail", "/apply": "certificate",
+};
+
 export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -74,10 +80,18 @@ export default function Header() {
     return () => { document.removeEventListener("keydown", esc); document.removeEventListener("pointerdown", outside); };
   }, [open]);
   useEffect(() => { if (!compact) setOpen(false); }, [compact]);
+  // The page behind the open menu doesn't scroll.
+  useEffect(() => {
+    if (!open) return;
+    const html = document.documentElement, was = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => { html.style.overflow = was; };
+  }, [open]);
 
   const isOn = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
+    <>
     <header className={"site" + (scrolled ? " scrolled" : "")}>
       <HeaderLights />
       <div className={"wrap bar" + (fit === "full" ? "" : " " + fit)} ref={bar} style={{ "--nav-cols": cols } as CSSProperties}>
@@ -93,10 +107,16 @@ export default function Header() {
           <ul>
             {links.map(l => (
               <li key={l.href}>
-                <Link href={l.href} className={[l.className, isOn(l.href) && "on"].filter(Boolean).join(" ")} aria-current={isOn(l.href) ? "page" : undefined} onClick={() => setOpen(false)}>{l.label}</Link>
+                <Link href={l.href} className={[l.className, isOn(l.href) && "on"].filter(Boolean).join(" ")} aria-current={isOn(l.href) ? "page" : undefined} onClick={() => setOpen(false)}>
+                  <span className="nav-ic"><Icon name={icons[l.href] ?? "arrow-right"} /></span>
+                  <span className="nav-text">{l.label}</span>
+                </Link>
               </li>
             ))}
           </ul>
+          <div className="menu-actions">
+            <Link className="btn blue" href="/donate" onClick={() => setOpen(false)}><Icon name="heart" /> Donate</Link>
+          </div>
         </nav>
         <Link className={"pill-btn" + (isOn("/donate") ? " on" : "")} href="/donate">
           <Icon name="heart" />
@@ -108,5 +128,7 @@ export default function Header() {
         </button>
       </div>
     </header>
+    {compact && <div className={"menu-scrim" + (open ? " on" : "")} aria-hidden="true" />}
+    </>
   );
 }
