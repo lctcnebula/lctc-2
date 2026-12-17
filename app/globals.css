@@ -42,6 +42,8 @@ header.site.scrolled { border-bottom-color: var(--line); box-shadow: 0 6px 24px 
 /* The header keeps one height while scrolling: changing it moved the page under the reader and made the header shake.
    On scroll only the logo shrinks, with a transform, which never affects layout. */
 .bar { display: flex; align-items: center; gap: clamp(10px, 1vw, 24px); height: 90px; }
+/* The header is wider than the page content so the whole menu fits on one line, in longer languages too. */
+header.site .wrap.bar { max-width: 1680px; }
 .brand { flex: none; display: block; line-height: 0; margin-top: 6px; }
 @media (max-width: 420px) { .pill-btn .pill-label { display: none; } .bar .pill-btn { padding: 11px 13px; } }
 .brand img { width: clamp(170px, 15vw, 240px); height: auto; transform-origin: left center; transition: transform .3s var(--ease); }
@@ -53,6 +55,10 @@ nav.main { margin-left: auto; }
 .nav-measure ul { list-style: none; display: flex; gap: 2px; width: max-content; white-space: nowrap; }
 .nav-measure span { display: block; font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 9px clamp(7px, .7vw, 12px); }
 nav.main ul { list-style: none; display: flex; gap: 2px; }
+/* Tighter labels when the roomy row doesn't fit, then the same labels in two rows. Keep in step with .nav-measure .tight. */
+.nav-measure .tight span, .bar.tight nav.main a, .bar.rows nav.main a { font-size: .72rem; letter-spacing: .02em; padding: 8px 7px; }
+.bar.rows nav.main ul { display: grid; grid-template-columns: repeat(var(--nav-cols), auto); gap: 0 2px; justify-content: end; }
+.bar.rows nav.main a { padding-block: 6px; text-align: center; }
 nav.main a {
   display: block; text-decoration: none; font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
   color: var(--ink); padding: 9px clamp(7px, .7vw, 12px); border-radius: 99px; transition: background .2s, color .2s; white-space: nowrap;
@@ -783,7 +789,7 @@ footer.site { background: var(--blue-night); color: rgba(255,255,255,.72); paddi
 .bar.compact nav.main a.apply-link { background: var(--spark-wash); }
 @media (max-width: 600px) { .bar.compact nav.main { right: 12px; left: 12px; width: auto; max-height: calc(100dvh - 90px); } }
 @media (prefers-reduced-motion: reduce) { .bar.compact nav.main.open { animation: none; } }
-.bar.compact .pill-btn { padding: 10px 14px; flex: none; }
+.bar.compact .pill-btn { flex: none; }
 .bar.compact .pill-btn { margin-left: auto; }
 @media (max-width: 1100px) {
   .grid.three { grid-template-columns: minmax(0, 1fr); }

@@ -3,7 +3,7 @@ import Icon from "@/components/Icon";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { HeaderCart } from "./CartButton";
 import { HeaderLights, LogoSeason } from "./Seasons";
 
@@ -21,28 +21,36 @@ export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  // Folded into the menu button whenever the full nav doesn't fit beside the logo and buttons. Measured rather than
-  // set by a breakpoint, because translated labels (Spanish, for example) are wider than the English ones.
-  const [compact, setCompact] = useState(true);
+  // How the nav fits beside the logo and buttons, measured in the current language (translated labels, Spanish for
+  // example, are wider than the English ones): one row, one tighter row, two rows, and only when even two rows can't
+  // fit (phones) the menu button.
+  const [fit, setFit] = useState<"full" | "tight" | "rows" | "compact">("full");
+  const compact = fit === "compact";
   const bar = useRef<HTMLDivElement>(null);
   const measure = useRef<HTMLUListElement>(null);
+  const measureTight = useRef<HTMLUListElement>(null);
+  const cols = Math.ceil(links.length / 2);
 
   useEffect(() => {
-    const b = bar.current, m = measure.current;
-    if (!b || !m) return;
+    const b = bar.current, m = measure.current, t = measureTight.current;
+    if (!b || !m || !t) return;
     const check = () => {
-      const gap = parseFloat(getComputedStyle(b).columnGap) || 0;
-      const others = [...b.children].filter(el => el instanceof HTMLElement && !el.matches("nav.main, .menu-toggle, .nav-measure")) as HTMLElement[];
-      const need = m.offsetWidth + others.reduce((w, el) => w + el.offsetWidth, 0) + gap * others.length + 8;
       const cs = getComputedStyle(b);
-      setCompact(need > b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+      const gap = parseFloat(cs.columnGap) || 0;
+      const others = [...b.children].filter(el => el instanceof HTMLElement && !el.matches("nav.main, .menu-toggle, .nav-measure")) as HTMLElement[];
+      const room = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+        - others.reduce((w, el) => w + el.offsetWidth, 0) - gap * others.length - 8;
+      const items = [...t.children].map(li => (li as HTMLElement).offsetWidth);
+      let rows = 2 * (cols - 1);
+      for (let c = 0; c < cols; c++) rows += Math.max(items[c] ?? 0, items[c + cols] ?? 0);
+      setFit(m.offsetWidth <= room ? "full" : t.offsetWidth <= room ? "tight" : rows <= room ? "rows" : "compact");
     };
     check();
     const ro = new ResizeObserver(check);
-    ro.observe(b); ro.observe(m);
+    ro.observe(b); ro.observe(m); ro.observe(t);
     for (const el of b.children) ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [cols]);
 
   useEffect(() => {
     // Two thresholds, so resting near one edge can't flip the state back and forth.
@@ -70,12 +78,15 @@ export default function Header() {
   return (
     <header className={"site" + (scrolled ? " scrolled" : "")}>
       <HeaderLights />
-      <div className={"wrap bar" + (compact ? " compact" : "")} ref={bar}>
+      <div className={"wrap bar" + (fit === "full" ? "" : " " + fit)} ref={bar} style={{ "--nav-cols": cols } as CSSProperties}>
         <Link className="brand" href="/" aria-label="LCTC Foundation home">
           <img src="/assets/logo.png" alt="Lake County Tech Campus Foundation" width={1781} height={483} />
           <LogoSeason />
         </Link>
-        <div className="nav-measure" aria-hidden="true"><ul ref={measure}>{links.map(l => <li key={l.href}><span>{l.label}</span></li>)}</ul></div>
+        <div className="nav-measure" aria-hidden="true">
+          <ul ref={measure}>{links.map(l => <li key={l.href}><span>{l.label}</span></li>)}</ul>
+          <ul ref={measureTight} className="tight">{links.map(l => <li key={l.href}><span>{l.label}</span></li>)}</ul>
+        </div>
         <nav className={"main" + (open ? " open" : "")} id="nav" aria-label="Main">
           <ul>
             {links.map(l => (
