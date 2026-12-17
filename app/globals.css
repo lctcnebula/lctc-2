@@ -58,7 +58,8 @@ nav.main ul { list-style: none; display: flex; gap: 2px; }
 /* Tighter labels when the roomy row doesn't fit, then the same labels in two rows. Keep in step with .nav-measure .tight. */
 .nav-measure .tight span, .bar.tight nav.main a, .bar.rows nav.main a { font-size: .72rem; letter-spacing: .02em; padding: 8px 7px; }
 .bar.rows nav.main ul { display: grid; grid-template-columns: repeat(var(--nav-cols), auto); gap: 0 2px; justify-content: end; }
-.bar.rows nav.main a { padding-block: 6px; text-align: center; }
+.bar.rows nav.main { min-width: 0; }
+.bar.rows nav.main a { padding-block: 6px; text-align: center; white-space: normal; }
 nav.main a {
   display: block; text-decoration: none; font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
   color: var(--ink); padding: 9px clamp(7px, .7vw, 12px); border-radius: 99px; transition: background .2s, color .2s; white-space: nowrap;

@@ -21,6 +21,8 @@ export default function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  // The menu button is for phones and tablets only: on a laptop or desktop the menu always shows, even in a long language.
+  const LAPTOP = 900;
   // How the nav fits beside the logo and buttons, measured in the current language (translated labels, Spanish for
   // example, are wider than the English ones): one row, one tighter row, two rows, and only when even two rows can't
   // fit (phones) the menu button.
@@ -43,7 +45,7 @@ export default function Header() {
       const items = [...t.children].map(li => (li as HTMLElement).offsetWidth);
       let rows = 2 * (cols - 1);
       for (let c = 0; c < cols; c++) rows += Math.max(items[c] ?? 0, items[c + cols] ?? 0);
-      setFit(m.offsetWidth <= room ? "full" : t.offsetWidth <= room ? "tight" : rows <= room ? "rows" : "compact");
+      setFit(m.offsetWidth <= room ? "full" : t.offsetWidth <= room ? "tight" : rows <= room || innerWidth >= LAPTOP ? "rows" : "compact");
     };
     check();
     const ro = new ResizeObserver(check);
