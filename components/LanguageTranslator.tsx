@@ -51,7 +51,8 @@ function writeCookie(code: string) {
   }
 }
 
-export default function LanguageTranslator() {
+// "floating" sits at the bottom left of the public site; "admin" sits in the dashboard sidebar.
+export default function LanguageTranslator({ placement = "floating" }: { placement?: "floating" | "admin" }) {
   const settings = useData("settings");
   const langs = siteLanguages(settings.languages);
   const codes = langs.map(l => l.code);
@@ -149,7 +150,7 @@ export default function LanguageTranslator() {
 
   // Two languages: a segmented switch.
   if (langs.length === 2) return (
-    <div className={"lang-switch floating notranslate" + (busy ? " busy" : "")} translate="no" ref={box} role="radiogroup" aria-label="Website language"
+    <div className={"lang-switch " + (placement === "admin" ? "in-admin" : "floating") + " notranslate" + (busy ? " busy" : "")} translate="no" ref={box} role="radiogroup" aria-label="Website language"
       onPointerEnter={() => setWarm(true)} onFocus={() => setWarm(true)}>
       {langs.map(l => (
         <button key={l.code} type="button" role="radio" aria-checked={l.code === current.code} lang={l.code}
@@ -162,7 +163,7 @@ export default function LanguageTranslator() {
   );
 
   return (
-    <div className="lang-switch floating menu notranslate" translate="no" ref={box} onPointerEnter={() => setWarm(true)} onFocus={() => setWarm(true)}>
+    <div className={"lang-switch " + (placement === "admin" ? "in-admin" : "floating") + " menu notranslate"} translate="no" ref={box} onPointerEnter={() => setWarm(true)} onFocus={() => setWarm(true)}>
       <button ref={trigger} type="button" className="lang-trigger" aria-haspopup="true" aria-expanded={open}
         aria-label={`Website language: ${current.name}. Change language`} onClick={() => setOpen(o => !o)}>
         {busy ? <span className="translation-spinner" aria-hidden="true" /> : <Icon name="languages" />}

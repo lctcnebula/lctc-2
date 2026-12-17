@@ -999,10 +999,10 @@ a.person > p:not(.company) { display: -webkit-box; -webkit-line-clamp: 3; -webki
 .nav-badge { background: var(--spark); color: #2a1300; font-size: .68rem; font-weight: 800; border-radius: 99px; padding: 1px 7px; }
 .admin-me { margin-top: 18px; padding: 14px 10px 4px; border-top: 1px solid rgba(255,255,255,.12); display: grid; gap: 6px; font-size: .84rem; }
 .admin-me b { color: #fff; }
-.admin-me div { display: flex; justify-content: space-between; gap: 8px; }
-.admin-me a, .admin-me button { color: rgba(255,255,255,.75); background: none; border: 0; cursor: pointer; text-decoration: none; font-size: .8rem; padding: 0; }
+.admin-me > div:not(.lang-switch) { display: flex; justify-content: space-between; gap: 8px; }
+.admin-me > div:not(.lang-switch) a, .admin-me > div:not(.lang-switch) button { color: rgba(255,255,255,.75); background: none; border: 0; cursor: pointer; text-decoration: none; font-size: .8rem; padding: 0; }
 @media (hover: hover) and (pointer: fine) {
-.admin-me a:hover, .admin-me button:hover { color: #fff; }}
+.admin-me > div:not(.lang-switch) a:hover, .admin-me > div:not(.lang-switch) button:hover { color: #fff; }}
 .role-pill { justify-self: start; display: inline-block; font-size: .62rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; border-radius: 99px; padding: 4px 9px; background: rgba(255,138,61,.18); color: var(--spark); }
 .admin-table .role-pill { background: var(--blue-wash); color: var(--blue); }
 .admin-table .role-pill.r-superadmin { background: var(--spark-wash); color: var(--spark-ink); }
@@ -1242,6 +1242,13 @@ button:focus-visible:active,a:focus-visible:active{transform:none;transition:non
 .lang-switch.floating>button[aria-checked="true"]{background:var(--blue);color:#fff;box-shadow:none}
 .lang-switch.floating.menu{border:0;background:none;box-shadow:none}
 .lang-switch.floating .lang-trigger{background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px -10px #0a254059}
+/* In the dashboard sidebar: white on the dark sidebar, menu opening upward over the nav. */
+.lang-switch.in-admin{justify-self:start;margin:4px 0 2px;background:rgba(255,255,255,.1)}
+.lang-switch.in-admin.menu{background:none}
+.lang-switch.in-admin .lang-menu{width:212px}
+.lang-switch.in-admin>button{color:rgba(255,255,255,.8)}
+.lang-switch.in-admin>button[aria-checked="true"]{background:#fff;color:var(--blue)}
+.lang-switch.in-admin .lang-trigger{height:38px;padding:0 12px 0 14px;background:rgba(255,255,255,.1);color:#fff}
 .lang-switch{position:relative;display:inline-flex;align-items:center;flex:none;gap:2px;padding:3px;border-radius:99px;background:var(--blue-wash);font:700 .74rem/1 var(--body);letter-spacing:.08em}
 .lang-switch>button{min-width:40px;height:38px;padding:0 10px;border:0;border-radius:99px;background:none;color:var(--blue);font:inherit;letter-spacing:inherit;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
 .lang-switch>button[aria-checked="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 8px -2px #0a254033}

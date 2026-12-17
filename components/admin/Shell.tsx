@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { can, isStaff, roleLabels, signOut, useUser, type Section } from "@/lib/auth";
 import { useData } from "@/lib/store";
+import LanguageTranslator from "@/components/LanguageTranslator";
 
 type NavItem = { s: Section; href: string; label: string; count?: () => number };
 const groups: { title: string; items: Omit<NavItem, "count">[] }[] = [
@@ -73,6 +74,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <div className="admin-me">
           <b>{user.name}</b>
           <span className="role-pill">{roleLabels[user.role]}</span>
+          <LanguageTranslator placement="admin" />
           <div>
             <Link href="/" target="_blank">View site <Icon name="↗" /></Link>
             <button type="button" onClick={() => { signOut(); router.replace("/login"); }}>Sign out</button>
